@@ -17,7 +17,7 @@ VVNZRunner injects firmware images with a cold boot of Venezia: every `vnzBridge
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Sample/Quick start](#sample/quick-start)
+- [Sample](#sample)
 - [ARM side](#arm-side)
   - [Image management](#image-management)
   - [Venezia RPC](#venezia-rpc)
@@ -60,9 +60,9 @@ VVNZRunner injects firmware images with a cold boot of Venezia: every `vnzBridge
 1. Copy `VVNZRunner.skprx` to `ur0:tai/`.
 2. Add the plugin to `ur0:tai/config.txt` under KERNEL section
 
-## Sample / Quick start
+## Sample
 
-Sample and the readme for it can be found here.
+Sample and the readme for it can be found [here](samples/HelloDraw).
 
 ## ARM side
 
