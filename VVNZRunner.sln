@@ -1,0 +1,48 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.33026.149
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VVNZRunner", "VVNZRunner\VVNZRunner.vcxproj", "{00B69805-0C19-49DF-AD9A-2CA2E084152D}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VVNZRunner_test", "VVNZRunner_test\VVNZRunner_test.vcxproj", "{689C66D6-58BB-4400-A9A9-E4EE677B024B}"
+	ProjectSection(ProjectDependencies) = postProject
+		{00B69805-0C19-49DF-AD9A-2CA2E084152D} = {00B69805-0C19-49DF-AD9A-2CA2E084152D}
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "samples", "samples", "{DFD0806C-8B67-43FB-8F2D-8D9E0EB3C847}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HelloDraw", "samples\HelloDraw\HelloDraw.vcxproj", "{45CF3216-E095-4539-BFAC-03B6DC56A94B}"
+	ProjectSection(ProjectDependencies) = postProject
+		{00B69805-0C19-49DF-AD9A-2CA2E084152D} = {00B69805-0C19-49DF-AD9A-2CA2E084152D}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|PSVita = Debug|PSVita
+		Release|PSVita = Release|PSVita
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{00B69805-0C19-49DF-AD9A-2CA2E084152D}.Debug|PSVita.ActiveCfg = Debug|PSVita
+		{00B69805-0C19-49DF-AD9A-2CA2E084152D}.Debug|PSVita.Build.0 = Debug|PSVita
+		{00B69805-0C19-49DF-AD9A-2CA2E084152D}.Release|PSVita.ActiveCfg = Release|PSVita
+		{00B69805-0C19-49DF-AD9A-2CA2E084152D}.Release|PSVita.Build.0 = Release|PSVita
+		{689C66D6-58BB-4400-A9A9-E4EE677B024B}.Debug|PSVita.ActiveCfg = Debug|PSVita
+		{689C66D6-58BB-4400-A9A9-E4EE677B024B}.Debug|PSVita.Build.0 = Debug|PSVita
+		{689C66D6-58BB-4400-A9A9-E4EE677B024B}.Release|PSVita.ActiveCfg = Release|PSVita
+		{689C66D6-58BB-4400-A9A9-E4EE677B024B}.Release|PSVita.Build.0 = Release|PSVita
+		{45CF3216-E095-4539-BFAC-03B6DC56A94B}.Debug|PSVita.ActiveCfg = Debug|PSVita
+		{45CF3216-E095-4539-BFAC-03B6DC56A94B}.Debug|PSVita.Build.0 = Debug|PSVita
+		{45CF3216-E095-4539-BFAC-03B6DC56A94B}.Release|PSVita.ActiveCfg = Release|PSVita
+		{45CF3216-E095-4539-BFAC-03B6DC56A94B}.Release|PSVita.Build.0 = Release|PSVita
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{45CF3216-E095-4539-BFAC-03B6DC56A94B} = {DFD0806C-8B67-43FB-8F2D-8D9E0EB3C847}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {047F6212-5BBC-428E-9FF1-BD3EC09ED8C0}
+	EndGlobalSection
+EndGlobal

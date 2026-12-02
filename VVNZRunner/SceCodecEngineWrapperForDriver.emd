@@ -5,23 +5,15 @@ Library: SceCodecEngineWrapperForDriver version: 1
 Library: SceCodecEngineWrapperForDriver stubfile: "SceCodecEngineWrapperForDriver_stub"
 Library: SceCodecEngineWrapperForDriver nidsuffix: ""
 Library: SceCodecEngineWrapperForDriver libnamenid: 0x51593F20
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaUnlockProcessSuspend nidvalue: 0x091B0231
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaTermRpcMemory nidvalue: 0x1C2BC9F7
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaRpcCallGenericThunk nidvalue: 0x391BD4FD
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaRpcCallGenericThunk2 nidvalue: 0x0D3BB164
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaConvertVirtualToPhysical nidvalue: 0x47AED6FF
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaConvertPhysicalToVirtual nidvalue: 0x07C53B4E
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaGetVThreadProcessingResource nidvalue: 0x6A1184EA
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaIsProcessSuspended nidvalue: 0x7492DE05
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaLockProcessSuspend nidvalue: 0xCB8703D8
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaMemcpyChain nidvalue: 0xD1F94D9D
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaInitRpcMemory nidvalue: 0x03EA6C2A
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaOpenPublicMemory nidvalue: 0x0F235F44
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaClosePublicMemory nidvalue: 0x26FAF6EC
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaConvertPhysicalToVirtualForVenezia nidvalue: 0xF9495589
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaConvertVirtualToPhysicalForVenezia nidvalue: 0xC7C150AE
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaHeapAlloc nidvalue: 0x2DD83BB0
-Library: SceCodecEngineWrapperForDriver function: sceVeneziaHeapFree nidvalue: 0x3C5E9CC3
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineRpcCallGenericThunk nidvalue: 0x391BD4FD
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineRpcCallGenericThunk2 nidvalue: 0x0D3BB164
+
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineOpenPublicMemory nidvalue: 0x0F235F44
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineClosePublicMemory nidvalue: 0x26FAF6EC
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineConvertPhysicalToVirtualForVenezia nidvalue: 0xF9495589
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineConvertVirtualToPhysicalForVenezia nidvalue: 0xC7C150AE
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineHeapAlloc nidvalue: 0x2DD83BB0
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineHeapFree nidvalue: 0x3C5E9CC3
 
 Library: SceCodecEngineWrapperForDriver function: sceCodecEngineUnmapPAtoUserVA nidvalue: 0xBCDCEA13
 Library: SceCodecEngineWrapperForDriver function: sceCodecEngineUnmapUserVAtoPA nidvalue: 0x6D41287F
@@ -29,3 +21,16 @@ Library: SceCodecEngineWrapperForDriver function: sceCodecEngineUnmapKernelVAtoU
 Library: SceCodecEngineWrapperForDriver function: sceCodecEngineUnmapUserVAtoKernelVA nidvalue: 0x82E378BD
 Library: SceCodecEngineWrapperForDriver function: sceCodecEngineRegisterUnmapMemory nidvalue: 0xFBD4853E
 Library: SceCodecEngineWrapperForDriver function: sceCodecEngineUnregisterUnmapMemory nidvalue: 0xC5478DD5
+
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0ConvertPhysicalToVirtual nidvalue: 0x07C53B4E
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0ConvertVirtualToPhysical nidvalue: 0x47AED6FF
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0AllocCommunicationMemories nidvalue: 0x03EA6C2A
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0FreeCommunicationMemories nidvalue: 0x1C2BC9F7
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineUnlockProcessSuspend nidvalue: 0x091B0231
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0IsProcessSuspended nidvalue: 0x7492DE05
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineLockProcessSuspend nidvalue: 0xCB8703D8
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineRegisterProcKillHandler nidvalue: 0x0E38B133
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineRegisterProcExitHandler nidvalue: 0xEA88ABE5
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0GetThreadExecGroup nidvalue: 0x6A1184EA
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineDsp0MemcpyChain nidvalue: 0xD1F94D9D
+Library: SceCodecEngineWrapperForDriver function: sceCodecEngineIsUnmapMemory nidvalue: 0xF3F71CEF

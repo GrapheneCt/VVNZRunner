@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;cc;s;asm</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp</Extensions>
+    </Filter>
+    <Filter Include="Venezia Firmware">
+      <UniqueIdentifier>{50c983cf-b7e4-41a5-9537-c6a655ecb256}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Venezia Firmware\application">
+      <UniqueIdentifier>{121a1e93-8260-45b5-b64f-f03a5a8b1e78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Venezia Firmware\application\Header Files">
+      <UniqueIdentifier>{d426a7bc-d8b6-4f53-9fe8-03debfbefa6d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Venezia Firmware\application\Source Files">
+      <UniqueIdentifier>{aff2f539-62ce-4a36-8a40-dc115109e57f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="util.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vnz\firmware_application\src\cache.c">
+      <Filter>Venezia Firmware\application\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vnz\firmware_application\src\main.c">
+      <Filter>Venezia Firmware\application\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vnz\firmware_application\src\memory.c">
+      <Filter>Venezia Firmware\application\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vnz\firmware_application\src\vnzlib.c">
+      <Filter>Venezia Firmware\application\Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="util.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vnz\firmware_application\src\application.h">
+      <Filter>Venezia Firmware\application\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="shared.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="vnz\firmware_application\src\sample_main.c">
+      <Filter>Venezia Firmware\application\Source Files</Filter>
+    </None>
+    <None Include="vnz\firmware_application\src\sample_main.h">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="vnz\firmware_application\src\sce_font.h">
+      <Filter>Header Files</Filter>
+    </None>
+  </ItemGroup>
+</Project>

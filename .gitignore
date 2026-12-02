@@ -52,10 +52,14 @@ dkms.conf
 
 # VDS
 *.vs
+*.rco
+*.rcd
+*.pptx
 eboot.bin
 eboot2.bin
 param.sfo
 param2.sfo
 PSVita_Debug
 PSVita_Release
+RES_RCO_TMP
 build

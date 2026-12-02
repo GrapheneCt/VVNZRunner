@@ -1,0 +1,10 @@
+emd: 1
+
+Library: SceSblFwLoaderForDriver attr: auto_export
+Library: SceSblFwLoaderForDriver version: 1
+Library: SceSblFwLoaderForDriver stubfile: "SceSblFwLoaderForDriver_stub"
+Library: SceSblFwLoaderForDriver nidsuffix: ""
+Library: SceSblFwLoaderForDriver libnamenid: 0x6FE424E4
+Library: SceSblFwLoaderForDriver function: sceSblFwLoaderLoad nidvalue: 0x91C73A54
+Library: SceSblFwLoaderForDriver function: sceSblFwLoaderSetPath nidvalue: 0xA6278D27
+Library: SceSblFwLoaderForDriver function: sceSblFwLoaderClose nidvalue: 0xBB59FC7A

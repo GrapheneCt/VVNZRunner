@@ -1,0 +1,8 @@
+emd: 1
+
+Library: ScePowerForDriver attr: auto_export
+Library: ScePowerForDriver version: 1
+Library: ScePowerForDriver stubfile: "ScePowerForDriver_stub"
+Library: ScePowerForDriver nidsuffix: ""
+Library: ScePowerForDriver libnamenid: 0x1590166F
+Library: ScePowerForDriver function: scePowerSetVeneziaClockFrequency nidvalue: 0x621BD8FD

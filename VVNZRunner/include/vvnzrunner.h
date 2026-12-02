@@ -9,49 +9,127 @@ extern "C" {
 #endif
 
 /**
- * Inject MeP code execution thunk in Venezia image. Only one injection per process is possible
- * Only base CDRAM address is currently supported
+ * Inject custom Venezia image
  *
- * @param[in] mepElfMemblockAddr - base address of the memblock holding MeP ELF
- * @param[in] mepElfMemblockSize - size of the memblock holding MeP ELF
+ * @param[in] firmwareFilePath - path to the firmware binary image
  *
  * @return SCE_OK, <0 on error.
  */
-int vnzBridgeInject(const void *mepElfMemblockAddr, unsigned int mepElfMemblockSize);
+int vnzBridgeInit(const char *firmwareFilePath);
 
 /**
- * Remove MeP code execution thunk in Venezia image
+ * Remove custom Venezia image
  *
  * @return SCE_OK, <0 on error.
  */
-int vnzBridgeRestore();
+int vnzBridgeTerm();
 
 /**
- * Execute MeP code
- * Maximum size of the user argument block is 500 bytes
- * If value of userArgSize exceeds 500, SCE_ERROR_ERRNO_E2BIG will be returned
- * Venezia may write new data to user argument block
+ * Arguments of vnzBridgeExec() and vnzBridgeExecNoSuspend()
  *
- * @param[in/out] pUserArg - pointer to user argument block passed to the MeP code
- * @param[in] userArgSize - size of the user argument block
+ * The wrapper passes the DSP0 VThread exec group as RPC argument 0; the Venezia
+ * handlers receive it as their VnzKernelVThreadResource *.  The user arguments
+ * arg1..arg3 are passed as RPC arguments 1..3 (there is no arg4 anymore).
+ * mode only selects what happens with the uarg block:
+ * - VNZ_BRIDGE_EXEC_UARGS_MODE_NONE: no payload, only the RPC arguments
+ * - VNZ_BRIDGE_EXEC_UARGS_MODE_SPRAM: pass uarg through the SPRAM scratch buffer.
+ *                                     Faster, uarg size is limited by VNZ_BRIDGE_EXEC_UARGS_MODE_SPRAM_SIZE_LIMIT bytes
+ * - VNZ_BRIDGE_EXEC_UARGS_MODE_DMA: pass uarg through the vnz wrapper communication memory.
+ *                                   Slower, uarg size is limited by VNZ_BRIDGE_EXEC_UARGS_MODE_DMA_SIZE_LIMIT bytes
+ * In both payload modes the kernel writes a { Venezia paddr, size } descriptor to
+ * VNZ_BRIDGE_EXEC_SPRAM_DESCRIPTOR_OFFSET; the Venezia firmware should read it from there.
+ */
+typedef struct VnzBridgeExecParam {
+	unsigned int rpc;
+	unsigned int arg1;
+	unsigned int arg2;
+	unsigned int arg3;
+	unsigned int mode;
+	void *uarg;
+	unsigned int uargsz;
+} VnzBridgeExecParam;
+
+#define VNZ_BRIDGE_EXEC_UARGS_MODE_NONE		0	//<<< no payload, only the four RPC arguments */
+#define VNZ_BRIDGE_EXEC_UARGS_MODE_SPRAM	1	//<<< pass uarg through the SPRAM scratch buffer. Faster, uarg size is limited by VNZ_BRIDGE_EXEC_UARGS_MODE_SPRAM_SIZE_LIMIT bytes */
+#define VNZ_BRIDGE_EXEC_UARGS_MODE_DMA		2	//<<< pass uarg through the vnz wrapper communication memory. Slower, uarg size is limited by VNZ_BRIDGE_EXEC_UARGS_MODE_DMA_SIZE_LIMIT bytes */
+
+/*
+ * SPRAM offset of the { Venezia paddr, size } descriptor written in the payload modes
+ */
+#define VNZ_BRIDGE_EXEC_SPRAM_DESCRIPTOR_OFFSET	0xE00
+
+/*
+ * SPRAM offset of the payload of VNZ_BRIDGE_EXEC_UARGS_MODE_SPRAM
+ */
+#define VNZ_BRIDGE_EXEC_SPRAM_PAYLOAD_OFFSET		0xF00
+
+/*
+ * Largest uarg of VNZ_BRIDGE_EXEC_ARGS_SPRAM (RPC argument slots 11-15)
+ */
+#define VNZ_BRIDGE_EXEC_UARGS_MODE_SPRAM_SIZE_LIMIT	0x500
+
+/*
+ * Largest uarg of VNZ_BRIDGE_EXEC_ARGS_PACK (the SPRAM communication heap is 0x1EC00 bytes in total)
+ */
+#define VNZ_BRIDGE_EXEC_UARGS_MODE_DMA_SIZE_LIMIT	0x10000
+
+/*
+ * RPC ids at and above this value are the wrapper's internal services and are rejected
+ */
+#define VNZ_BRIDGE_EXEC_RPC_ID_MAX	0x1F0
+
+/**
+ * Debug options of vnzBridgeSetDebugOption()
+ */
+typedef enum VnzBridgeDebugOption {
+	VNZ_BRIDGE_DEBUG_OPTION_EXEC_TIMEOUT = 0,	//<<< value is the Bridge Exec stall timeout in milliseconds
+	VNZ_BRIDGE_DEBUG_OPTION_CRASH_DUMP = 1,		//<<< value is one of VNZ_BRIDGE_CRASH_DUMP_*
+} VnzBridgeDebugOption;
+
+/**
+ * Values of VNZ_BRIDGE_DEBUG_OPTION_CRASH_DUMP
+ */
+#define VNZ_BRIDGE_CRASH_DUMP_STDOUT	0	//<<< print the crash record to the debug output
+#define VNZ_BRIDGE_CRASH_DUMP_FILE		1	//<<< write the crash record to ux0:data/vnz-crashdump-XXXXXXXX.txt
+
+/**
+ * Set a Bridge debug option.
+ *
+ * VNZ_BRIDGE_DEBUG_OPTION_EXEC_TIMEOUT sets the Bridge Exec stall timeout. If a
+ * vnzBridgeExec()/vnzBridgeExecNoSuspend() call is still blocked after this many
+ * milliseconds, the wrapper dumps the Venezia crash record. 0 disables the stall
+ * dump. Default is 5000 ms.
+ *
+ * VNZ_BRIDGE_DEBUG_OPTION_CRASH_DUMP selects where the crash record is dumped:
+ * VNZ_BRIDGE_CRASH_DUMP_STDOUT (default) or VNZ_BRIDGE_CRASH_DUMP_FILE. Each
+ * file dump creates a new ux0:data/vnz-crashdump-XXXXXXXX.txt, where XXXXXXXX
+ * is a unique identifier.
+ *
+ * @param[in] option - option to set
+ * @param[in] value - option value
  *
  * @return SCE_OK, <0 on error.
  */
-int vnzBridgeExec(void *pUserArg, unsigned int userArgSize);
+int vnzBridgeSetDebugOption(VnzBridgeDebugOption option, unsigned int value);
 
 /**
- * Execute MeP code without internal process suspend safeguard
+ * Execute an RPC on Venezia. This is the userland path to sceCodecEngineRpcCallGenericThunk2().
+ *
+ * @param[in] pParam - RPC call parameters
+ *
+ * @return RPC result, <0 on error.
+ */
+int vnzBridgeExec(VnzBridgeExecParam *pParam);
+
+/**
+ * Execute an RPC on Venezia without the internal process suspend safeguard
  * [WARNING] This call needs to be externally guarded with vnzLockProcessSuspend() and vnzUnlockProcessSuspend()
- * Maximum size of the user argument block is 500 bytes
- * If value of userArgSize exceeds 500, SCE_ERROR_ERRNO_E2BIG will be returned
- * Venezia may write new data to user argument block
  *
- * @param[in/out] pUserArg - pointer to user argument block passed to the MeP code
- * @param[in] userArgSize - size of the user argument block
+ * @param[in] pParam - RPC id, the four arguments, the payload mode and the payload block
  *
- * @return SCE_OK, <0 on error.
+ * @return RPC result, <0 on error.
  */
-int vnzBridgeExecNoSuspend(void *pUserArg, unsigned int userArgSize);
+int vnzBridgeExecNoSuspend(VnzBridgeExecParam *pParam);
 
 /**
  * Lock process suspend core. Use this function only when preparing vnzBridgeExecNoSuspend() call
@@ -197,8 +275,8 @@ int _sceCodecEngineUnmapKernelVAtoUserVA(SceUIntVAddr kernelMemory, SceUIntVAddr
 int _sceCodecEngineUnmapUserVAtoKernelVA(SceUIntVAddr memory, SceUIntVAddr *kernelMemory);
 int _sceCodecEngineRegisterUnmapMemory(SceUIntVAddr memory, SceUInt32 size);
 int _sceCodecEngineUnregisterUnmapMemory(SceUIntVAddr memory, SceUInt32 size);
-void *_sceVeneziaOpenPublicMemory(void *paddr, SceUInt32 size);
-void *_sceVeneziaClosePublicMemory(void *vnzVaddr, SceUInt32 size);
+void *_sceCodecEngineOpenPublicMemory(void *paddr, SceUInt32 size);
+void *_sceCodecEngineClosePublicMemory(void *vnzVaddr, SceUInt32 size);
 
 /**
  * Convert physical address within unmapped memory to user virtual address
@@ -268,7 +346,7 @@ void *_sceVeneziaClosePublicMemory(void *vnzVaddr, SceUInt32 size);
  *
  * @return Venezia address of opened memory.
  */
-#define  sceVeneziaOpenPublicMemory _sceVeneziaOpenPublicMemory
+#define  sceCodecEngineOpenPublicMemory _sceCodecEngineOpenPublicMemory
 
  /**
   * Open physical memory as PUBLIC on Venezia side
@@ -278,7 +356,7 @@ void *_sceVeneziaClosePublicMemory(void *vnzVaddr, SceUInt32 size);
   *
   * @return SCE_OK, <0 on error.
   */
-#define  sceVeneziaClosePublicMemory _sceVeneziaClosePublicMemory
+#define  sceCodecEngineClosePublicMemory _sceCodecEngineClosePublicMemory
 
 #endif
 

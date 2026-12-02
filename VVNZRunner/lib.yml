@@ -1,0 +1,35 @@
+version: 0x2
+firmware: 3.60
+modules:
+  VVNZRunner:
+    nid: 0x4E57D81E
+    libraries:
+      VVNZRunner:
+        nid: 0x4E57D81E
+        syscall: true
+        functions:
+          vnzBridgeTerm: 0x04C33965
+          vnzBridgeExecNoSuspend: 0x062A7DE2
+          _sceCodecEngineUnregisterUnmapMemory: 0x1393EDDF
+          _sceCodecEngineUnmapKernelVAtoUserVA: 0x1F1E907F
+          vnzBridgeUnmapMemory: 0x41D0A32F
+          _sceCodecEngineClosePublicMemory: 0x46BA9756
+          vnzBridgeFreeUnmapMemory: 0x4A0BFEF4
+          _sceCodecEngineRegisterUnmapMemory: 0x52C90657
+          vnzBridgeSetDebugOption: 0x53F385DB
+          vnzUnlockProcessSuspend: 0x57BFBEE9
+          vnzBridgeMapMemory: 0x6DD8310C
+          _sceCodecEngineUnmapUserVAtoPA: 0x75C5BBEF
+          vnzBridgeSetVeneziaExecClockFrequency: 0x79641F85
+          vnzBridgeGetVeneziaExecClockFrequency: 0x8352EB6E
+          vnzBridgeMemcpyFromSpram: 0x880208B6
+          vnzBridgeGetSpramValue: 0x8FA6BA41
+          sceCodecEnginePmonGetProcessorLoadExt: 0x9C79C799
+          vnzBridgeMemcpyToSpram: 0xA6B5F059
+          _sceCodecEngineUnmapPAtoUserVA: 0xB6A11168
+          vnzBridgeExec: 0xD4AD2149
+          vnzBridgeInit: 0xD62DB809
+          _sceCodecEngineUnmapUserVAtoKernelVA: 0xE01FD769
+          vnzBridgeAllocUnmapMemory: 0xE6A8DE0A
+          vnzLockProcessSuspend: 0xE8FC29CA
+          _sceCodecEngineOpenPublicMemory: 0xEA563C9B

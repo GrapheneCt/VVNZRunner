@@ -7,8 +7,8 @@ Library: VVNZRunner attr: syscall_export
 Library: VVNZRunner version: 1
 Library: VVNZRunner stubfile: "VVNZRunner_stub"
 Library: VVNZRunner nidsuffix: ""
-Library: VVNZRunner function: vnzBridgeInject
-Library: VVNZRunner function: vnzBridgeRestore
+Library: VVNZRunner function: vnzBridgeInit
+Library: VVNZRunner function: vnzBridgeTerm
 Library: VVNZRunner function: vnzBridgeExec
 Library: VVNZRunner function: vnzBridgeExecNoSuspend
 Library: VVNZRunner function: vnzLockProcessSuspend
@@ -20,15 +20,16 @@ Library: VVNZRunner function: vnzBridgeMapMemory
 Library: VVNZRunner function: vnzBridgeUnmapMemory
 Library: VVNZRunner function: vnzBridgeGetVeneziaExecClockFrequency
 Library: VVNZRunner function: vnzBridgeSetVeneziaExecClockFrequency
+Library: VVNZRunner function: vnzBridgeSetDebugOption
 Library: VVNZRunner function: vnzBridgeAllocUnmapMemory
 Library: VVNZRunner function: vnzBridgeFreeUnmapMemory
 
-Library: VVNZRunner function: sceVeneziaOpenPublicMemory
-Library: VVNZRunner function: sceVeneziaClosePublicMemory
-Library: VVNZRunner function: sceCodecEngineUnmapPAtoUserVA
-Library: VVNZRunner function: sceCodecEngineUnmapUserVAtoPA
-Library: VVNZRunner function: sceCodecEngineUnmapKernelVAtoUserVA
-Library: VVNZRunner function: sceCodecEngineUnmapUserVAtoKernelVA
-Library: VVNZRunner function: sceCodecEngineRegisterUnmapMemory
-Library: VVNZRunner function: sceCodecEngineUnregisterUnmapMemory
+Library: VVNZRunner function: _sceCodecEngineOpenPublicMemory
+Library: VVNZRunner function: _sceCodecEngineClosePublicMemory
+Library: VVNZRunner function: _sceCodecEngineUnmapPAtoUserVA
+Library: VVNZRunner function: _sceCodecEngineUnmapUserVAtoPA
+Library: VVNZRunner function: _sceCodecEngineUnmapKernelVAtoUserVA
+Library: VVNZRunner function: _sceCodecEngineUnmapUserVAtoKernelVA
+Library: VVNZRunner function: _sceCodecEngineRegisterUnmapMemory
+Library: VVNZRunner function: _sceCodecEngineUnregisterUnmapMemory
 Library: VVNZRunner function: sceCodecEnginePmonGetProcessorLoadExt

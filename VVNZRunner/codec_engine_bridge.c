@@ -2,7 +2,6 @@
 #include <scetypes.h>
 #include <stddef.h>
 #include <kernel.h>
-#include <kernel/sysmem.h>
 
 #include "codec_engine_bridge.h"
 #include "vnz_wrapper.h"
@@ -25,22 +24,31 @@ int vnzBridgeAllocUnmapMemory(SceUID uid, SceUInt32 size, SceUInt32 alignment, v
 	SceUIntVAddr memory = 0;
 
 	if (!vnzVaddr)
+	{
 		return SCE_ERROR_ERRNO_EINVAL;
+	}
 
 	memory = _sceCodecEngineAllocMemoryFromUnmapMemBlock(uid, size, alignment);
 	if (!memory)
+	{
 		return SCE_ERROR_ERRNO_EINVAL;
+	}
 
 	/*ret = sceCodecEngineRegisterUnmapMemory(SCE_KERNEL_PROCESS_ID_SELF, memory, size);
 	if (ret < 0)
-		goto error;*/
+	{
+		goto error;
+	}*/
 
 	ret = sceCodecEngineUnmapUserVAtoPA(SCE_KERNEL_PROCESS_ID_SELF, memory, &pa);
 	if (ret < 0)
+	{
 		goto error;
+	}
 
-	retMem = sceVeneziaOpenPublicMemory(pa, size);
-	if (!retMem) {
+	retMem = sceCodecEngineOpenPublicMemory(pa, size);
+	if (!retMem)
+	{
 		ret = SCE_ERROR_ERRNO_EINVAL;
 		goto error;
 	}
@@ -64,21 +72,28 @@ int vnzBridgeFreeUnmapMemory(SceUID uid, void *vnzVaddr, SceUInt32 size)
 	SceUIntVAddr memory = 0;
 
 	if (!vnzVaddr || !size)
+	{
 		return SCE_ERROR_ERRNO_EINVAL;
+	}
 
-	pa = sceVeneziaClosePublicMemory(vnzVaddr, size);
-	if (!pa) {
+	pa = sceCodecEngineClosePublicMemory(vnzVaddr, size);
+	if (!pa)
+	{
 		ret = SCE_ERROR_ERRNO_EINVAL;
 		return ret;
 	}
 
 	ret = sceCodecEngineUnmapPAtoUserVA(SCE_KERNEL_PROCESS_ID_SELF, pa, &memory);
 	if (ret < 0)
+	{
 		return ret;
+	}
 
 	/*ret = sceCodecEngineUnregisterUnmapMemory(SCE_KERNEL_PROCESS_ID_SELF, memory, size);
 	if (ret < 0)
-		return ret;*/
+	{
+		return ret;
+	}*/
 
 	ret = _sceCodecEngineFreeMemoryFromUnmapMemBlock(uid, memory);
 
@@ -136,12 +151,12 @@ int _sceCodecEngineUnregisterUnmapMemory(SceUIntVAddr memory, SceUInt32 size)
 	return sceCodecEngineUnregisterUnmapMemory(SCE_KERNEL_PROCESS_ID_SELF, memory, size);
 }
 
-void *_sceVeneziaOpenPublicMemory(void *paddr, SceUInt32 size)
+void *_sceCodecEngineOpenPublicMemory(void *paddr, SceUInt32 size)
 {
-	return sceVeneziaOpenPublicMemory(paddr, size);
+	return sceCodecEngineOpenPublicMemory(paddr, size);
 }
 
-void *_sceVeneziaClosePublicMemory(void *vnzVaddr, SceUInt32 size)
+void *_sceCodecEngineClosePublicMemory(void *vnzVaddr, SceUInt32 size)
 {
-	return sceVeneziaClosePublicMemory(vnzVaddr, size);
+	return sceCodecEngineClosePublicMemory(vnzVaddr, size);
 }

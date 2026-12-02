@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PSVita">
+      <Configuration>Debug</Configuration>
+      <Platform>PSVita</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PSVita">
+      <Configuration>Release</Configuration>
+      <Platform>PSVita</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="SceSblFwLoaderForDriver.emd" />
+    <None Include="ScePervasiveForDriver.emd" />
+    <None Include="ScePowerForDriver.emd" />
+    <CustomBuild Include="lib.emd">
+      <FileType>Document</FileType>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|PSVita'">"$(SCE_PSP2_SDK_DIR)/host_tools/build/bin/armlibgen.exe" %(Filename).emd --entry-src "$(IntDir)%(Filename).s"
+"$(SCE_PSP2_SDK_DIR)/host_tools/build/bin/psp2snc.exe" "$(IntDir)%(Filename).s" -c -o "$(IntDir)%(Filename).o"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|PSVita'">"$(SCE_PSP2_SDK_DIR)/host_tools/build/bin/armlibgen.exe" %(Filename).emd --entry-src "$(IntDir)%(Filename).s"
+"$(SCE_PSP2_SDK_DIR)/host_tools/build/bin/psp2snc.exe" "$(IntDir)%(Filename).s" -c -o "$(IntDir)%(Filename).o"</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|PSVita'">$(IntDir)%(Filename).s;%(Outputs)</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|PSVita'">$(IntDir)%(Filename).s;%(Outputs)</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="codec_engine_bridge.c" />
+    <ClCompile Include="main.c" />
+    <ClCompile Include="memory.c" />
+    <ClCompile Include="coldboot.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="codec_engine_bridge.h" />
+    <ClInclude Include="common.h" />
+    <ClInclude Include="include\vvnzrunner.h" />
+    <ClInclude Include="memory.h" />
+    <ClInclude Include="vnz_wrapper.h" />
+    <ClInclude Include="coldboot.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{00B69805-0C19-49DF-AD9A-2CA2E084152D}</ProjectGuid>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PSVita'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PSVita'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PSVitaDebugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerReboot>false</LocalDebuggerReboot-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerTarget></LocalDebuggerTarget-->
+    <!--LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory-->
+    <!--LocalMappingFile></LocalMappingFile-->
+    <!--LocalRunCommandLine></LocalRunCommandLine-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PSVita'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PSVita'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PSVita'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions);;VVNZRUNNER_BUILD</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>$(SCE_PSP2_SDK_DIR)\target\include\vdsuite\kernel;$(SCE_PSP2_SDK_DIR)\target\include\vdsuite\common;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(SCE_PSP2_SDK_DIR)\target\lib\vdsuite;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>-lSceDebugForDriver_stub;-lSceSysmemForDriver_stub;-lSceThreadmgrForDriver_stub;-lSceSysclibForDriver_stub;-lSceProcEventForDriver_stub;SceCpuForDriver_stub.a;-lSceCpuForDriver_stub;-lSceIofilemgrForDriver_stub;-lSceFios2KernelForDriver_stub;-ltaihenModuleUtils_stub;-ltaihenForKernel_stub;SceCodecEngineWrapperForDriver_stub.a;SceSblFwLoaderForDriver_stub.a;ScePervasiveForDriver_stub.a;ScePowerForDriver_stub.a;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(SCE_PSP2_SDK_DIR)/host_tools/build/bin/vdsuite-pubprx.exe" --compress "$(LocalDebuggerCommand)" "$(OutDir)$(TargetName).skprx"
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\vdsuite-libgen.exe" lib.emd lib$(TargetName)
+call "$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\emd2yml.bat" lib.emd lib.yml
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\vdsuite-libgen.exe" --output-kind=VitasdkStub lib.yml lib$(TargetName)_vitasdk</Command>
+    </PostBuildEvent>
+    <PreBuildEvent>
+      <Command>"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump SceCodecEngineWrapperForDriver.emd --stub-archive
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump SceSblFwLoaderForDriver.emd --stub-archive
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump ScePervasiveForDriver.emd --stub-archive
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump ScePowerForDriver.emd --stub-archive</Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PSVita'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions);;VVNZRUNNER_BUILD</PreprocessorDefinitions>
+      <OptimizationLevel>Level3</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>$(SCE_PSP2_SDK_DIR)\target\include\vdsuite\kernel;$(SCE_PSP2_SDK_DIR)\target\include\vdsuite\common;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(SCE_PSP2_SDK_DIR)\target\lib\vdsuite;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <InfoStripping>StripSymsAndDebug</InfoStripping>
+      <DataStripping>StripFuncsAndData</DataStripping>
+      <DuplicateStripping>true</DuplicateStripping>
+      <AdditionalOptions>--prx-no-runtime-support "$(ProjectDir)$(IntDir)lib.o" %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>-lSceDebugForDriver_stub;-lSceSysmemForDriver_stub;-lSceThreadmgrForDriver_stub;-lSceSysclibForDriver_stub;-lSceProcEventForDriver_stub;SceCpuForDriver_stub.a;-lSceCpuForDriver_stub;-lSceIofilemgrForDriver_stub;-lSceFios2KernelForDriver_stub;-ltaihenModuleUtils_stub;-ltaihenForKernel_stub;SceCodecEngineWrapperForDriver_stub.a;SceSblFwLoaderForDriver_stub.a;ScePervasiveForDriver_stub.a;ScePowerForDriver_stub.a;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(SCE_PSP2_SDK_DIR)/host_tools/build/bin/vdsuite-pubprx.exe" --compress "$(LocalDebuggerCommand)" "$(OutDir)$(TargetName).skprx"
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\vdsuite-libgen.exe" lib.emd lib$(TargetName)
+call "$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\emd2yml.bat" lib.emd lib.yml
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\vdsuite-libgen.exe" --output-kind=VitasdkStub lib.yml lib$(TargetName)_vitasdk</Command>
+    </PostBuildEvent>
+    <PreBuildEvent>
+      <Command>"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump SceCodecEngineWrapperForDriver.emd --stub-archive
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump SceSblFwLoaderForDriver.emd --stub-archive
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump ScePervasiveForDriver.emd --stub-archive
+"$(SCE_PSP2_SDK_DIR)\host_tools\build\bin\armlibgen.exe" --dump ScePowerForDriver.emd --stub-archive</Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
