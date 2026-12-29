@@ -670,6 +670,7 @@ int32_t avcdecTerminate(uint32_t handle)
 	if (instance->state != STATE_INITIALIZED && instance->state != STATE_READY)
 		return AVCDEC_ERROR;
 	/* the pictures still held are drained through a scratch unit */
+	memset(&au, 0, sizeof(au));
 	do {
 		instance->mode = MODE_DRAIN;
 		requestSend(instance, REQUEST_AU, &au, 0);

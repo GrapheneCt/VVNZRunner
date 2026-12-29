@@ -159,7 +159,7 @@ uint32_t avcencBinsPut(VideoAvcEncodeJob *job, uint32_t value, int32_t count)
 	return binsFlush(job, cabac);
 }
 
-/* the last word, and every buffer coded: the engine's state then */
+/* the last word, and every buffer coded: 1 when the engine then stopped at the slice's end */
 uint32_t avcencBinsFinish(VideoAvcEncodeJob *job)
 {
 	VideoAvcCabacState *cabac = job->cabacState;
@@ -186,7 +186,7 @@ uint32_t avcencBinsFinish(VideoAvcEncodeJob *job)
 		status = engineWait();
 		work = engineWork(status);
 	}
-	return work;
+	return work == ENGINE_IDLE;
 }
 
 uint32_t avcencSwap32(uint32_t word)

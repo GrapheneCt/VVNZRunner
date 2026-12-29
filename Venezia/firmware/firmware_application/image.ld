@@ -46,6 +46,8 @@ SECTIONS
 	 *   0x4080A300  park workers             (0x20)
 	 * The load addresses are the image VAs of the same physical bytes.
 	 */
+	ASSERT(vnzKernelLocalCodeLoad + SIZEOF(.localcode) + SIZEOF(.kernel) <= 0x808D00,
+		"the kernel runs into the boot stacks")
 	/* Sony's boot stacks: physical 0x40808D00..0x40809D00, runtime-only. */
 	.kernel.bootstacks 0x40808D00 (NOLOAD) : {
 		*(.kernel.bootstacks)

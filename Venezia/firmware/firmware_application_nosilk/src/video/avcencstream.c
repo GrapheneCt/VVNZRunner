@@ -509,11 +509,11 @@ void avcencJobDecide(uint32_t picture, uint32_t slices, uint32_t position, uint3
 void avcencJobRate(uint32_t picture, uint32_t rate, uint32_t unused, uint32_t unused2);
 void avcencJobRateUpdate(uint32_t picture, uint32_t rate, uint32_t unused, uint32_t unused2);
 /* a chunk's three stages, by the output's jobs (avcencchunk.c) */
-void avcencJobChunkStage1(uint32_t picture, uint32_t outputs, uint32_t unused,
+void avcencJobChunkLuma(uint32_t picture, uint32_t outputs, uint32_t unused,
 	uint32_t unused2);
-void avcencJobChunkStage2(uint32_t picture, uint32_t outputs, uint32_t unused,
+void avcencJobChunkChroma(uint32_t picture, uint32_t outputs, uint32_t unused,
 	uint32_t unused2);
-void avcencJobChunkStage3(uint32_t picture, uint32_t outputs, uint32_t unused,
+void avcencJobChunkDeblock(uint32_t picture, uint32_t outputs, uint32_t unused,
 	uint32_t unused2);
 void avcencJobLoadReference(uint32_t picture, uint32_t slices, uint32_t position,
 	uint32_t unused);
@@ -625,8 +625,10 @@ static void picturesStart(AvcencStream *stream, AvcencPicture *picture)
 	slices->sliceType = (0 < (uint32_t)idr) << 1;
 	if (!idr) {
 		qp = (uint8_t)picture->rateQp - (previousIdr ? 2 : 1);
-		if ((int32_t)rate->initialCpbRemovalDelay >= 1)
+		if (rate->fullness >= 1)
 			qp = (uint8_t)picture->rateQp;
+		if (qp < 0)
+			qp = 0;		/* a constant quantizer of 0 or 1 */
 		chroma = avcChromaQp[qp];
 		if (qp < 42) {
 			for (quotient = 0, i = qp; i >= 6; i -= 6)
@@ -1040,16 +1042,19 @@ static VnzKernelVThreadContext *chunkJobSet(VnzKernelVThreadContext *context,
 	return context;
 }
 
-/* a chunk's three stages, each a row of chunk steps after the last */
+/*
+ * a chunk's three jobs, each a row of chunk steps after the last: its luma and
+ * its chroma coded, which signal the third, the deblocking of what they coded
+ */
 static void chunkJobsSet(VnzKernelVThreadContext *context, AvcencPicture *picture, uint32_t index,
 	uint32_t count, uint32_t outputs)
 {
 	uint32_t steps = picture->chunkSteps;
 
-	context = chunkJobSet(context, picture, index, count, avcencJobChunkStage1, outputs);
-	context = chunkJobSet(context, picture, index + steps, count, avcencJobChunkStage2,
+	context = chunkJobSet(context, picture, index, count, avcencJobChunkLuma, outputs);
+	context = chunkJobSet(context, picture, index + steps, count, avcencJobChunkChroma,
 		outputs);
-	chunkJobSet(context, picture, index + steps * 2, count, avcencJobChunkStage3, outputs);
+	chunkJobSet(context, picture, index + steps * 2, count, avcencJobChunkDeblock, outputs);
 }
 
 /*
@@ -1098,15 +1103,15 @@ static void chunkRowsSingle(AvcencPicture *picture, uint32_t jobInfo)
 
 	context = vnzKernelVThreadContextLock(picture->outputContext);
 	steps = picture->chunkSteps;
-	current = chunkJobSet(context, picture, 0, 1, avcencJobChunkStage1, outputs);
-	chunkJobSet(current, picture, steps, 1, avcencJobChunkStage2, outputs);
-	chunkJobSet(context, picture, picture->chunkSteps * 2, 2, avcencJobChunkStage3, outputs);
+	current = chunkJobSet(context, picture, 0, 1, avcencJobChunkLuma, outputs);
+	chunkJobSet(current, picture, steps, 1, avcencJobChunkChroma, outputs);
+	chunkJobSet(context, picture, picture->chunkSteps * 2, 2, avcencJobChunkDeblock, outputs);
 
 	outputs += 64;
 	steps = picture->chunkSteps;
-	current = chunkJobSet(context, picture, 1, 2, avcencJobChunkStage1, outputs);
-	current = chunkJobSet(current, picture, steps + 1, 2, avcencJobChunkStage2, outputs);
-	chunkJobSet(current, picture, steps * 2 + 1, 2, avcencJobChunkStage3, outputs);
+	current = chunkJobSet(context, picture, 1, 2, avcencJobChunkLuma, outputs);
+	current = chunkJobSet(current, picture, steps + 1, 2, avcencJobChunkChroma, outputs);
+	chunkJobSet(current, picture, steps * 2 + 1, 2, avcencJobChunkDeblock, outputs);
 	vnzKernelVThreadContextUnlock(context);
 }
 
@@ -1185,11 +1190,11 @@ static void streamChunkDone(AvcencStream *stream)
 		context = vnzKernelVThreadContextLock(picture->outputContext);
 		phase = next & 3;
 		slot = outputs + (next & 31) * 64;
-		current = chunkJobSet(context, picture, phase, 2, avcencJobChunkStage1, slot);
+		current = chunkJobSet(context, picture, phase, 2, avcencJobChunkLuma, slot);
 		current = chunkJobSet(current, picture, phase + picture->chunkSteps, 2,
-			avcencJobChunkStage2, slot);
+			avcencJobChunkChroma, slot);
 		chunkJobSet(current, picture, phase + picture->chunkSteps * 2, 2,
-			avcencJobChunkStage3, slot);
+			avcencJobChunkDeblock, slot);
 		stream->chunkPending = next;
 		if (next <= stream->chunkLast) {
 			vnzKernelVThreadJobSignal(context, phase);
@@ -1296,41 +1301,41 @@ static int32_t streamChunkNext(AvcencStream *stream, uint32_t chunk, uint32_t ro
 		if (end >= widthInMbs) {
 			if (flags & ROW_FIRST) {
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base - 1, count,
-					avcencJobChunkStage3, slot2);
-				job = chunkJobSet(context, picture, base, count, avcencJobChunkStage1,
+					avcencJobChunkDeblock, slot2);
+				job = chunkJobSet(context, picture, base, count, avcencJobChunkLuma,
 					slot2);
 				chunkJobSet(job, picture, base + picture->chunkSteps, count,
-					avcencJobChunkStage2, slot2);
+					avcencJobChunkChroma, slot2);
 				count2 = (flags & ROW_SPLIT_END) ? 1 : 2;
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base, 2,
-					avcencJobChunkStage3, slot2);
+					avcencJobChunkDeblock, slot2);
 				job = chunkJobSet(context, picture, base + 1, count2,
-					avcencJobChunkStage1, slot2);
+					avcencJobChunkLuma, slot2);
 				chunkJobSet(job, picture, base + 1 + picture->chunkSteps, count2,
-					avcencJobChunkStage2, slot2);
+					avcencJobChunkChroma, slot2);
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base + 1,
-					(flags & ROW_SPLIT_END) ? 1 : 2, avcencJobChunkStage3, slot2);
+					(flags & ROW_SPLIT_END) ? 1 : 2, avcencJobChunkDeblock, slot2);
 			} else if (flags & ROW_CHUNK) {
 				count2 = (flags & ROW_LAST) ? count - 1 : count;
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base - 1, count,
-					avcencJobChunkStage3, slot2);
-				job = chunkJobSet(context, picture, base, count2, avcencJobChunkStage1,
+					avcencJobChunkDeblock, slot2);
+				job = chunkJobSet(context, picture, base, count2, avcencJobChunkLuma,
 					slot2);
 				chunkJobSet(job, picture, base + picture->chunkSteps, count2,
-					avcencJobChunkStage2, slot2);
+					avcencJobChunkChroma, slot2);
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base,
-					(flags & ROW_LAST) ? 1 : 2, avcencJobChunkStage3, slot2);
+					(flags & ROW_LAST) ? 1 : 2, avcencJobChunkDeblock, slot2);
 			} else {
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base - 1, 2,
-					avcencJobChunkStage3, slot2);
+					avcencJobChunkDeblock, slot2);
 			}
 		} else {
 			if (first)
 				chunkJobSet(context, picture, picture->chunkSteps * 2 + base - 1, count,
-					avcencJobChunkStage3, slot2);
-			job = chunkJobSet(context, picture, base, count, avcencJobChunkStage1, slot2);
+					avcencJobChunkDeblock, slot2);
+			job = chunkJobSet(context, picture, base, count, avcencJobChunkLuma, slot2);
 			chunkJobSet(job, picture, base + picture->chunkSteps, count,
-				avcencJobChunkStage2, slot2);
+				avcencJobChunkChroma, slot2);
 		}
 		if (!first) {
 			stream->chunkPending = row + 2;

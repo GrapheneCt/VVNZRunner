@@ -30,11 +30,11 @@ static void deblockLuma(AvcencChunkInfo *info);
 static void deblockChroma(AvcencChunkInfo *info);
 
 /*
- * 0x83e260: the first stage: the last chunk's bS and macroblock records,
- * its luma and chroma deblocked; the row's progress counted, the third
- * stage signalled when the chunk ends the row and the others are done
+ * 0x83e260: the deblocking: the last chunk's bS and macroblock records,
+ * its luma and chroma deblocked; the row's progress counted, the deblocking
+ * of the row's last chunk signalled when its luma and chroma are done
  */
-void avcencJobChunkStage1(uint32_t pictureAddress, uint32_t slotAddress, uint32_t unused,
+void avcencJobChunkDeblock(uint32_t pictureAddress, uint32_t slotAddress, uint32_t unused,
 	uint32_t unused2)
 {
 	AvcencPicture *picture = (AvcencPicture *)pictureAddress;
@@ -524,7 +524,7 @@ static void __attribute__((unused)) deblockChromaUnused(AvcencChunkInfo *info)
 }
 
 /*
- * The second stage: the chunk's macroblocks coded. The inter ones are
+ * The luma: the chunk's macroblocks coded. The inter ones are
  * predicted first (their 8x8 blocks' half sample vectors), then each one's
  * residual transformed and quantised, its levels written to the output and
  * the macroblock reconstructed in the picture's samples; the intra ones
@@ -564,11 +564,11 @@ static void codeInter(AvcencChunkInfo *info);
 static void codeIntra(AvcencChunkInfo *info);
 
 /*
- * 0x83ec64: the second stage: the chunk's inter macroblocks predicted, then
- * every macroblock coded; the row's progress counted, the third stage
+ * 0x83ec64: the luma: the chunk's inter macroblocks predicted, then
+ * every macroblock coded; the row's progress counted, the deblocking
  * signalled when the chunk ends the row and the others are done
  */
-void avcencJobChunkStage2(uint32_t pictureAddress, uint32_t slotAddress, uint32_t unused,
+void avcencJobChunkLuma(uint32_t pictureAddress, uint32_t slotAddress, uint32_t unused,
 	uint32_t unused2)
 {
 	AvcencPicture *picture = (AvcencPicture *)pictureAddress;
@@ -1570,7 +1570,7 @@ static void reconstructIntra16(AvcencChunkInfo *info)
 }
 
 /*
- * The third stage (0x840358-0x841730): the chunk's chroma as the second
+ * The chroma (0x840358-0x841730): the chunk's chroma as the luma
  * stage codes its luma: the inter macroblocks predicted by their vectors,
  * then each macroblock's levels into the output and its reconstruction
  * into the picture's samples, the reconstruction the chroma job's.
@@ -1601,11 +1601,11 @@ static void codeChromaInter(AvcencChunkInfo *info);
 static void codeChromaIntra(AvcencChunkInfo *info);
 
 /*
- * 0x840358: the third stage: the chunk's inter macroblocks' chroma
+ * 0x840358: the chroma: the chunk's inter macroblocks' chroma
  * predicted, then every macroblock's coded; the row's progress counted, the
- * next job signalled when the chunk ends the row and the others are done
+ * deblocking signalled when the chunk ends the row and the others are done
  */
-void avcencJobChunkStage3(uint32_t pictureAddress, uint32_t slotAddress, uint32_t unused,
+void avcencJobChunkChroma(uint32_t pictureAddress, uint32_t slotAddress, uint32_t unused,
 	uint32_t unused2)
 {
 	AvcencPicture *picture = (AvcencPicture *)pictureAddress;
