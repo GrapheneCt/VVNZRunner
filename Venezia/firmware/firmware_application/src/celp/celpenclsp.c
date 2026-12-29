@@ -11,15 +11,14 @@
 /* a polynomial in Chebyshev form at x (Q23), by the Clenshaw recursion */
 static int32_t chebyshev(const int32_t *g, int32_t length, int32_t x)
 {
-	int32_t first = 0, second = 0, i;
+	int32_t first = 0, second = 0, third = 0, i;
 
 	for (i = length - 1; i >= 0; i--) {
-		int32_t next = (int32_t)((int64_t)first * x * 2 >> 23) - second + g[i];
-
+		third = second;
 		second = first;
-		first = next;
+		first = (int32_t)((int64_t)second * x * 2 >> 23) - third + g[i];
 	}
-	return (g[0] + first - second) >> 1;
+	return (g[0] + first - third) >> 1;
 }
 
 /*
@@ -78,7 +77,7 @@ static void lpcToLsp(int32_t n, int32_t *angle, const int32_t *a)
 				width >>= 1;
 				middle = from + width;
 				middleValue = chebyshev(poly, half, middle);
-				if ((int32_t)(middleValue * fromValue) >= 1) {
+				if ((int64_t)middleValue * fromValue > 0) {
 					from = middle;
 					fromValue = middleValue;
 				} else {
