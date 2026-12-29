@@ -15,7 +15,6 @@
 #define TWO_PI				0x6487ed8	/* 8.24 */
 #define LCG_MULTIPLIER			0x41c64e6d
 #define LCG_INCREMENT			12345
-#define NOISE_LANES			4
 #define WAVE_LANES			4	/* samples the IVC2 makes at once */
 #define PULSE_UNIT			4096	/* of a sample, the pulse's phase */
 /* PSP noise: the shift register's period, halved per frequency step of 4 */
@@ -49,14 +48,12 @@ typedef struct NgsGeneratorSettings {
 			int32_t stepSine;
 			int32_t stepCosine;
 		} sine;
-		/* four LCGs; one while each value lasts more than a sample */
+		/* an LCG */
 		struct {
 			uint32_t seed;
-			uint32_t reserved;
-			uint32_t seed4;
-			uint32_t seed3;
+			uint32_t reserved[3];
 			int32_t phase;
-			int32_t value;	/* the held value, or the second LCG */
+			int32_t value;	/* the held value */
 			int32_t step;
 		} noise;
 		/* the PSP's: a 15-bit shift register clocked through a pattern */
@@ -149,26 +146,17 @@ static int32_t lcgNext(uint32_t *seed, int32_t amplitude)
 }
 
 /*
- * White noise. At a sample rate or above, four LCGs give four samples at a
- * time (IVC2 lanes in the original, whose order in memory is our reading of
- * two pack instructions binutils does not know); below it, each value is
- * held.
+ * White noise: a value of the LCG for each sample at a sample rate or above;
+ * below it, each value is held
  */
 static void generatorNoise(int32_t *output, NgsGeneratorSettings *settings, int32_t samples,
 	NgsModuleParams *params)
 {
 	int32_t step = min(settings->noise.step, NGS_ONE), i;
-	uint32_t value;
 
 	if (step == NGS_ONE) {
-		for (i = 0; i < samples; i += NOISE_LANES) {
-			*output++ = lcgNext(&settings->noise.seed, settings->amplitude);
-			value = (uint32_t)settings->noise.value;
-			*output++ = lcgNext(&value, settings->amplitude);
-			settings->noise.value = (int32_t)value;
-			*output++ = lcgNext(&settings->noise.seed3, settings->amplitude);
-			*output++ = lcgNext(&settings->noise.seed4, settings->amplitude);
-		}
+		for (i = 0; i < samples; i++)
+			output[i] = lcgNext(&settings->noise.seed, settings->amplitude);
 		return;
 	}
 	for (i = 0; i < samples; i++) {
