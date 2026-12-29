@@ -824,7 +824,7 @@ void avcencJobDecide(uint32_t pictureAddress, uint32_t slicesAddress, uint32_t p
 	int8_t idr;
 
 	info = (AvcencDecideInfo *)vnzPublicOpenPrivate(slices->streamInfo +
-		core * DECIDE_INFO_SIZE, DECIDE_INFO_SIZE);
+		core * CORE_INFO_SIZE, DECIDE_INFO_SIZE);
 	vnzCacheInvalidateInside((uint32_t)info, DECIDE_INFO_SIZE);
 	idr = slices->idr;
 	if (!idr)
@@ -1464,6 +1464,14 @@ static inline int32_t recordIntra(uint32_t record)
 	return (((AvcencMacroblock *)record)->type & 0x300) == 0x200;
 }
 
+/* a neighbour's vector is zero */
+static inline int32_t vectorZero(uint32_t interRecord, uint32_t block)
+{
+	const int16_t *vector = ((AvcencInterRecord *)interRecord)->vectors[block];
+
+	return (vector[0] | vector[1]) == 0;
+}
+
 /* a neighbour's vector, from its inter record, as four lanes: its sign in the upper two */
 static inline void loadVector(int16_t *lanes, uint32_t interRecord, uint32_t block)
 {
@@ -2030,7 +2038,6 @@ static void motionPredict8x8(AvcencMotionInfo *info, AvcencMotion *motion)
 static void motionSkipVector(AvcencMotionInfo *info, AvcencMotion *motion)
 {
 	int16_t (*neighbours)[4] = motion->neighbours[0];
-	int32_t vector = 1;
 
 	if (info->mbX < 1 || info->sliceStart) {
 		info->skipVector[0] = 0;
@@ -2042,20 +2049,18 @@ static void motionSkipVector(AvcencMotionInfo *info, AvcencMotion *motion)
 		motion->unavailable |= 1 << MOTION_LEFT;
 		clearLanes(neighbours[MOTION_LEFT]);
 	} else {
-		vector = *(const int32_t *)((AvcencInterRecord *)info->interLeft)->vectors[1];
 		loadVector(neighbours[MOTION_LEFT], info->interLeft, 1);
-		if (vector == 0)
+		if (vectorZero(info->interLeft, 1))
 			goto zero;
 	}
 	if (recordIntra(info->recordAbove)) {
 		clearLanes(neighbours[MOTION_ABOVE]);
 		motion->unavailable |= 1 << MOTION_ABOVE;
 	} else {
-		vector = *(const int32_t *)((AvcencInterRecord *)info->interAbove)->vectors[2];
 		loadVector(neighbours[MOTION_ABOVE], info->interAbove, 2);
+		if (vectorZero(info->interAbove, 2))
+			goto zero;
 	}
-	if (vector == 0)
-		goto zero;
 	motionCorner(info, motion, neighbours[MOTION_CORNER], info->recordAboveLeft,
 		info->interAboveLeft, 3);
 	if (motion->unavailable & 1 << MOTION_CORNER)

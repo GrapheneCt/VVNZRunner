@@ -3384,8 +3384,8 @@ void avcencInterSkipChromaEdges(AvcencInterSkip *skip, int32_t x, int32_t y, int
 }
 
 /*
- * 0x8de3f0: a 4x4 block of each chroma part against the reference's, the
- * left or the right one of four lines
+ * 0x8de3f0: a 4x4 block of each chroma part against the reference's, in
+ * four lines: U's left one and V's right one, or the others
  */
 int32_t avcencInterSkipChromaCheck(const AvcencInterSkip *skip, const uint8_t *source,
 	int32_t left)
@@ -3400,6 +3400,7 @@ int32_t avcencInterSkipChromaCheck(const AvcencInterSkip *skip, const uint8_t *s
 					source[64 * plane + 8 * i + column + j];
 		if (!residualBelow(residual, skip->thresholds))
 			return 0;
+		column = 4 - column;
 	}
 	return 1;
 }
