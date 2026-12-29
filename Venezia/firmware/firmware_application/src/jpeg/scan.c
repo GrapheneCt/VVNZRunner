@@ -356,8 +356,10 @@ int32_t jpegDecodeAcFirst(JpegDecoder *decoder)
 			for (z = decoder->spectralStart - 1; z < decoder->spectralEnd; ) {
 				z++;
 				if (decodeAc(decoder, &bits, table, &run, &value)) {
+					/* a corrupt run, or one past the input's end, may leave the band */
 					z += run;
-					coef[z] = value << decoder->approximationLow;
+					if (z <= decoder->spectralEnd)
+						coef[z] = value << decoder->approximationLow;
 				} else if (run == 15) {
 					z += 15;
 				} else {
@@ -451,7 +453,7 @@ int32_t jpegDecodeAcRefine(JpegDecoder *decoder)
 							break;
 						z++;
 					} while (z <= decoder->spectralEnd);
-					if (value)
+					if (value && z <= decoder->spectralEnd)
 						coef[z] = value << decoder->approximationLow;
 				}
 			}

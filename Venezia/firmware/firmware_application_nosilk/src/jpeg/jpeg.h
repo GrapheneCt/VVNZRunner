@@ -89,6 +89,8 @@
 /* log2 of the first component's sampling, plus one */
 #define JPEG_CS_VERTICAL(cs)			((cs) & 3)
 #define JPEG_CS_HORIZONTAL(cs)			(((cs) >> 2) & 3)
+/* the first component's rows of blocks in an MCU */
+#define JPEG_CS_V_BLOCKS(cs)			(1 << (JPEG_CS_VERTICAL(cs) - 1))
 
 /* inputState: where the decoder stands, and whether it waits for input */
 #define JPEG_INPUT_WHOLE		0	/* the whole stream given at once */

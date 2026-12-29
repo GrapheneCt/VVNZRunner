@@ -61,13 +61,13 @@ static const uint8_t defaultHuffmanTables[] = {
 static const uint8_t idctScaleHalves[8][2] = {
 	{ 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 0, 1 }, { 6, 7 }, { 4, 5 }, { 2, 3 },
 };
-const int16_t idctScale8x8[8][4] = {
+const int16_t idctScale8x8[8][4] __attribute__((aligned(8))) = {
 	{ 4096, 5681, 5352, 4816 }, { 4096, 4816, 5352, 5681 },
 	{ 5681, 7880, 7423, 6681 }, { 5681, 6681, 7423, 7880 },
 	{ 5352, 7423, 6992, 6293 }, { 5352, 6293, 6992, 7423 },
 	{ 4816, 6681, 6293, 5663 }, { 4816, 5663, 6293, 6681 },
 };
-const int16_t idctScale4x4[2][4] = {
+const int16_t idctScale4x4[2][4] __attribute__((aligned(8))) = {
 	{ 4096, 5352, 4096, 5352 }, { 5352, 6992, 5352, 6992 },
 };
 
@@ -247,7 +247,9 @@ static int32_t layoutCoefs(JpegDecoder *decoder, int16_t *coef, uint32_t *size)
 					i += component->blocks;
 					continue;
 				}
-				decoder->component[0].coefRowSkip = 0;
+				/* an MCU row's other rows of blocks are already done */
+				component->coefRowSkip = (JPEG_CS_V_BLOCKS(colorSpace) - 1) *
+					blockColumns * JPEG_BLOCK_COEF_SIZE;
 				i += component->blocks;
 			}
 		}
