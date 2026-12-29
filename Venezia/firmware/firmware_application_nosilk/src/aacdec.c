@@ -143,7 +143,7 @@ static uint32_t __attribute__((noinline, noclone)) aacMemorySize(uint32_t ch, ui
 static int32_t aacConfigure(AacDecoder *decoder, const AudioDecoderEngine *engine)
 {
 	int32_t keys[8], values[8];
-	uint32_t work[4];
+	uint32_t work[8];		/* a result for each key */
 
 	keys[0] = AAC_KEY_FORMAT;
 	values[0] = decoder->format;
