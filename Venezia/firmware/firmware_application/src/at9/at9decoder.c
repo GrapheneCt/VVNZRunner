@@ -296,6 +296,10 @@ static int32_t decodeFrame(At9DecoderState *decoder, const uint8_t *data, int16_
 				current->work[channel] = (uint8_t *)vnzPublicOpenPrivate(
 					(uint32_t)current->work[channel], sizeof(At9Work));
 		error = at9DecodeBlock(decoder, current, channels + first, type);
+		if (error < 0)	/* nothing whole was read: silence into the overlap */
+			for (channel = 0; channel < at9ChannelsOfBlock(type); channel++)
+				at9Memset(channels[first + channel].spectrum, 0,
+					sizeof(channels[0].spectrum));
 		for (channel = 0; channel < at9ChannelsOfBlock(type); channel++) {
 			At9Channel *scratch = &channels[first + channel];
 			At9Work *work = (At9Work *)current->work[channel];
