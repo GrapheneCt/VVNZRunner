@@ -5,7 +5,7 @@
 #include <scetypes.h>
 
 #ifdef NDEBUG
-//#define sceDebugPrintf
+#define sceDebugPrintf
 #endif
 
 #define ALIGN(x, a)	(((x) + ((a) - 1)) & ~((a) - 1))

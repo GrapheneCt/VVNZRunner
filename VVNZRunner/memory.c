@@ -6,10 +6,20 @@
 #include "common.h"
 #include "memory.h"
 
+static int _vnzBridgeIsAligned(void *vaddr, unsigned int size)
+{
+	return vaddr != NULL && size != 0 && (((unsigned int)vaddr & 0xff) == 0) && ((size & 0xff) == 0);
+}
+
 int vnzBridgeMapMemory(void *vaddr, unsigned int size, void **vnzPaddr, int isVnzWritable)
 {
 	void *res = 0;
 	int ret = 0;
+
+	if (vnzPaddr == NULL || !_vnzBridgeIsAligned(vaddr, size))
+	{
+		return SCE_ERROR_ERRNO_EINVAL;
+	}
 
 	if (isVnzWritable)
 	{
@@ -20,26 +30,34 @@ int vnzBridgeMapMemory(void *vaddr, unsigned int size, void **vnzPaddr, int isVn
 		ret = _sceAvcodecMapMemoryToVenezia(&res, vaddr, size, SCE_KERNEL_MEMORY_REF_PERM_KERN_R, 1, 1);
 	}
 
-	sceKernelCopyToUser(vnzPaddr, &res, 4);
+	if (ret == SCE_OK)
+	{
+		sceKernelCopyToUser(vnzPaddr, &res, 4);
+	}
 
 	return ret;
 }
 
 int vnzBridgeUnmapMemory(void *vaddr, unsigned int size, int isVnzWritable)
 {
-	unsigned int va = vaddr;
-	unsigned int rangeSize = size + 0xff + (va & 0xff) & 0xffffff00;
+	unsigned int va = (unsigned int)vaddr;
 	unsigned int rangeBase = va & 0xffffff00;
+	unsigned int rangeSize = ((va & 0xff) + size + 0xff) & 0xffffff00;
 	int ret = 0;
+
+	if (!_vnzBridgeIsAligned(vaddr, size))
+	{
+		return SCE_ERROR_ERRNO_EINVAL;
+	}
 
 	if (isVnzWritable)
 	{
-		sceKernelCpuDcacheAndL2InvalidateRange(rangeBase, ((va + 0xff) - (va & 0xffffff00)) + size & 0xffffff00); // aka sceKernelDcacheInvalidateRange_1
-		ret = sceKernelMemRangeReleaseWithPerm(SCE_KERNEL_MEMORY_REF_PERM_KERN_W, rangeBase, rangeSize);
+		sceKernelCpuDcacheAndL2InvalidateRange((const void *)rangeBase, ((va + 0xff) - rangeBase + size) & 0xffffff00);
+		ret = sceKernelMemRangeReleaseWithPerm(SCE_KERNEL_MEMORY_REF_PERM_KERN_W, (void *)rangeBase, rangeSize);
 	}
 	else
 	{
-		ret = sceKernelMemRangeReleaseWithPerm(SCE_KERNEL_MEMORY_REF_PERM_KERN_R, rangeBase, rangeSize);
+		ret = sceKernelMemRangeReleaseWithPerm(SCE_KERNEL_MEMORY_REF_PERM_KERN_R, (void *)rangeBase, rangeSize);
 	}
 
 	return ret;

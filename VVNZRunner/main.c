@@ -32,6 +32,8 @@ static int *_vnzExecClockFrequency = NULL;
 
 static SceUID s_registeredPid = SCE_UID_INVALID_UID;
 static int targetExecClockFrequency = 166;
+static char s_firmwarePath[0x400];
+static char s_resolvedPath[0x400];
 
 static volatile int s_bridgeExecActive = 0;
 static volatile int s_bridgeExecStalled = 0;
@@ -459,20 +461,29 @@ int vnzBridgeInit(const char *firmwareFilePath)
 		return SCE_ERROR_ERRNO_EBUSY;
 	}
 
-	// Resolve the image path and open the file before the suspend (file I/O is known to work here)
-	char resolvedPath[0x400];
-	char *path = NULL;
-	SCE_KERNEL_STRING_IN(path, firmwareFilePath, sizeof(resolvedPath));
-	ret = sceFiosKernelOverlayResolveSync(pid, 0, path, resolvedPath, sizeof(resolvedPath));
+	// Resolve the image path and open the file before the suspend (file I/O is known to work here).
+	// Use static buffers: a 0x400 alloca copy plus a 0x400 result buffer would put an 0x8B8 frame
+	// on the kernel stack before the SBL loader runs.
+	ret = sceKernelStrncpyFromUser(s_firmwarePath, firmwareFilePath, sizeof(s_firmwarePath));
+	if (ret < 0)
+	{
+		return ret;
+	}
+	if (ret == (int32_t)sizeof(s_firmwarePath) && s_firmwarePath[sizeof(s_firmwarePath) - 1] != '\0')
+	{
+		return SCE_KERNEL_ERROR_NO_MEMORY;
+	}
+
+	ret = sceFiosKernelOverlayResolveSync(pid, 0, s_firmwarePath, s_resolvedPath, sizeof(s_resolvedPath));
 	if (ret != SCE_OK)
 	{
 		return ret;
 	}
 
-	sceDebugPrintf("[VVNZRunner] Image: %s\n", resolvedPath);
-	_vnzSetInjectedImagePath(resolvedPath);
+	sceDebugPrintf("[VVNZRunner] Image: %s\n", s_resolvedPath);
+	_vnzSetInjectedImagePath(s_resolvedPath);
 
-	imfd = sceIoOpen(resolvedPath, SCE_O_RDONLY, 0);
+	imfd = sceIoOpen(s_resolvedPath, SCE_O_RDONLY, 0);
 	if (imfd < 0)
 	{
 		return imfd;
